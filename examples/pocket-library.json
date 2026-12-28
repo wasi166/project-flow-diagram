@@ -1,0 +1,632 @@
+{
+  "title": "Pocket Library: how the project is set up",
+  "name": "Pocket Library flows",
+  "subtitle": "Sample spec for a fictional offline-first lending app (mobile client, REST API, SQLite on the device, Postgres on the server). Every block names the file and function that does the work.",
+  "architecture": {
+    "heading": "The pieces and what calls what",
+    "caption": "Screens never touch the network: they call app services, which write to the local database. Only the sync engine talks to the server, and only server/db/repo.py touches Postgres.",
+    "layers": [
+      "Mobile app",
+      "App services",
+      "Server",
+      "Storage"
+    ],
+    "rows": [
+      [
+        {
+          "id": "screens",
+          "kind": "ui",
+          "title": "Screens",
+          "files": [
+            "app/screens/ScanScreen.tsx",
+            "app/screens/LoansScreen.tsx"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "loans",
+          "kind": "logic",
+          "title": "Loan service",
+          "files": [
+            "app/services/loans.ts: checkOut(), giveBack()"
+          ]
+        },
+        {
+          "id": "store",
+          "kind": "logic",
+          "title": "Local store",
+          "files": [
+            "app/db/store.ts"
+          ],
+          "note": "the only module that runs SQL on the device"
+        },
+        {
+          "id": "sync",
+          "kind": "logic",
+          "title": "Sync engine",
+          "files": [
+            "app/sync/engine.ts: pushQueue(), pullChanges()"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "api",
+          "kind": "api",
+          "title": "REST API",
+          "files": [
+            "server/api/routes.py",
+            "POST /sync/push, GET /sync/pull"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "sqlite",
+          "kind": "data",
+          "title": "SQLite on the device",
+          "files": [
+            "app/db/schema.ts"
+          ]
+        },
+        {
+          "id": "repo",
+          "kind": "logic",
+          "title": "Repository",
+          "files": [
+            "server/db/repo.py: upsert_loans()"
+          ]
+        },
+        {
+          "id": "pg",
+          "kind": "data",
+          "title": "Postgres",
+          "files": [
+            "server/db/models.py"
+          ]
+        }
+      ]
+    ],
+    "edges": [
+      {
+        "from": "screens",
+        "to": "loans",
+        "label": "checkOut(), giveBack()"
+      },
+      {
+        "from": "loans",
+        "to": "store",
+        "label": "loan + queue row"
+      },
+      {
+        "from": "sync",
+        "to": "store",
+        "label": "read queue"
+      },
+      {
+        "from": "sync",
+        "to": "api",
+        "label": "HTTPS JSON"
+      },
+      {
+        "from": "store",
+        "to": "sqlite",
+        "label": "SQL"
+      },
+      {
+        "from": "api",
+        "to": "repo",
+        "label": "push(), pull()"
+      },
+      {
+        "from": "repo",
+        "to": "pg",
+        "label": "SQL"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "heading": "Check out: a scan becomes a loan, even offline",
+      "short": "Check out",
+      "per_row": 3,
+      "caption": "Nothing in this path needs the network. The loan and its queue row are written in one transaction, so a loan can never exist without being queued for sync.",
+      "steps": [
+        {
+          "id": "f1",
+          "kind": "ui",
+          "title": "Scan the barcode",
+          "files": [
+            "app/screens/ScanScreen.tsx: onBarcode()"
+          ]
+        },
+        {
+          "id": "f2",
+          "kind": "logic",
+          "title": "Find the copy",
+          "files": [
+            "app/services/loans.ts: findCopy()"
+          ],
+          "note": "local lookup"
+        },
+        {
+          "id": "f3",
+          "kind": "logic",
+          "title": "Create the loan",
+          "files": [
+            "app/services/loans.ts: checkOut()"
+          ],
+          "note": "due date = today + 21 days"
+        },
+        [
+          {
+            "id": "f4a",
+            "kind": "data",
+            "title": "Write the loan",
+            "files": [
+              "app/db/store.ts: insertLoan()"
+            ]
+          },
+          {
+            "id": "f4b",
+            "kind": "data",
+            "title": "Queue the change",
+            "files": [
+              "app/db/store.ts: enqueue()"
+            ]
+          }
+        ],
+        {
+          "id": "f5",
+          "kind": "ui",
+          "title": "Show the receipt",
+          "files": [
+            "app/screens/LoansScreen.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Sync: queued changes reach the server",
+      "short": "Sync",
+      "per_row": 4,
+      "caption": "Push first, then pull. A local row that is still unsynced is never overwritten by the pull.",
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "logic",
+          "title": "Network returns",
+          "files": [
+            "app/sync/engine.ts: onConnectivity()"
+          ]
+        },
+        {
+          "id": "s2",
+          "kind": "data",
+          "title": "Read the queue",
+          "files": [
+            "app/db/store.ts: pendingChanges()"
+          ],
+          "note": "oldest first, 50 per batch"
+        },
+        {
+          "id": "s3",
+          "kind": "api",
+          "title": "Push the batch",
+          "files": [
+            "app/sync/engine.ts: pushQueue()",
+            "POST /sync/push"
+          ]
+        },
+        {
+          "id": "s4",
+          "kind": "api",
+          "title": "Apply on the server",
+          "files": [
+            "server/api/routes.py: push()",
+            "server/db/repo.py: upsert_loans()"
+          ]
+        },
+        {
+          "id": "s5",
+          "kind": "data",
+          "title": "Mark as synced",
+          "files": [
+            "app/db/store.ts: markSynced()"
+          ]
+        },
+        {
+          "id": "s6",
+          "kind": "api",
+          "title": "Pull changes",
+          "files": [
+            "app/sync/engine.ts: pullChanges()",
+            "GET /sync/pull?since="
+          ]
+        },
+        {
+          "id": "s7",
+          "kind": "logic",
+          "title": "Merge",
+          "files": [
+            "app/sync/merge.ts: applyRemote()"
+          ],
+          "note": "server wins unless the local row is unsynced"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "intro": "Where the data lives, the main entities and how they relate. A dashed line is a link by plain id with no declared foreign key.",
+    "stores": {
+      "heading": "Where the data lives",
+      "caption": "The device keeps a full working copy in SQLite, so the app works with no network. Postgres on the server is the source of truth; the two meet only through the sync endpoints.",
+      "layers": [
+        "App code",
+        "On this device (offline)",
+        "Server"
+      ],
+      "rows": [
+        [
+          {
+            "id": "d_store",
+            "kind": "logic",
+            "title": "Local store",
+            "files": [
+              "app/db/store.ts"
+            ]
+          },
+          {
+            "id": "d_sync",
+            "kind": "logic",
+            "title": "Sync engine",
+            "files": [
+              "app/sync/engine.ts"
+            ]
+          },
+          {
+            "id": "d_sess",
+            "kind": "logic",
+            "title": "Session",
+            "files": [
+              "app/auth/session.ts: saveToken()"
+            ]
+          }
+        ],
+        [
+          {
+            "id": "d_sqlite",
+            "kind": "data",
+            "title": "Offline database (SQLite)",
+            "files": [
+              "app/db/schema.ts",
+              "app/db/migrations/*.sql"
+            ],
+            "note": "library.db: 5 tables",
+            "main": true
+          },
+          {
+            "id": "d_secure",
+            "kind": "data",
+            "title": "Secure store",
+            "files": [
+              "app/auth/session.ts: loadToken()"
+            ],
+            "note": "access token only"
+          }
+        ],
+        [
+          {
+            "id": "d_api",
+            "kind": "api",
+            "title": "REST API",
+            "files": [
+              "server/api/routes.py"
+            ]
+          },
+          {
+            "id": "d_pg",
+            "kind": "data",
+            "title": "Server database (Postgres)",
+            "files": [
+              "server/db/models.py",
+              "server/db/migrations/"
+            ],
+            "note": "source of truth: 6 tables",
+            "main": true
+          }
+        ]
+      ],
+      "edges": [
+        {
+          "from": "d_store",
+          "to": "d_sqlite",
+          "label": "SQL"
+        },
+        {
+          "from": "d_sync",
+          "to": "d_store",
+          "label": "queue"
+        },
+        {
+          "from": "d_sess",
+          "to": "d_secure",
+          "label": "token"
+        },
+        {
+          "from": "d_sync",
+          "to": "d_api",
+          "label": "push / pull"
+        },
+        {
+          "from": "d_api",
+          "to": "d_pg",
+          "label": "SQL"
+        }
+      ]
+    },
+    "models": [
+      {
+        "heading": "Lending on the device: books, copies, members and loans",
+        "short": "Device",
+        "store": "Offline database (SQLite)",
+        "caption": "Loan is the entity the app writes; isSynced marks rows the server has not seen yet. SyncQueue points at any row by table name and id, so it has no foreign key.",
+        "layers": [
+          "Catalogue and people",
+          "Copies",
+          "Loans",
+          "Sync"
+        ],
+        "rows": [
+          [
+            {
+              "id": "Book",
+              "title": "Book",
+              "files": [
+                "app/db/schema.ts: books"
+              ],
+              "fields": [
+                "id: TEXT",
+                "isbn: TEXT",
+                "title: TEXT",
+                "author: TEXT",
+                "updatedAt: INTEGER"
+              ],
+              "main": true
+            },
+            {
+              "id": "Member",
+              "title": "Member",
+              "files": [
+                "app/db/schema.ts: members"
+              ],
+              "fields": [
+                "id: TEXT",
+                "name: TEXT",
+                "cardNumber: TEXT",
+                "updatedAt: INTEGER"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "Copy",
+              "title": "Copy",
+              "files": [
+                "app/db/schema.ts: copies"
+              ],
+              "fields": [
+                "id: TEXT",
+                "bookId: TEXT",
+                "barcode: TEXT",
+                "status: TEXT"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "Loan",
+              "title": "Loan",
+              "files": [
+                "app/db/schema.ts: loans"
+              ],
+              "fields": [
+                "id: TEXT",
+                "copyId: TEXT",
+                "memberId: TEXT",
+                "dueDate: TEXT",
+                "returnedAt: TEXT",
+                "isSynced: INTEGER"
+              ],
+              "main": true
+            }
+          ],
+          [
+            {
+              "id": "SyncQueue",
+              "title": "SyncQueue",
+              "files": [
+                "app/db/schema.ts: sync_queue"
+              ],
+              "fields": [
+                "id: INTEGER",
+                "tableName: TEXT",
+                "rowId: TEXT",
+                "op: TEXT",
+                "createdAt: INTEGER"
+              ]
+            }
+          ]
+        ],
+        "relations": [
+          {
+            "from": "Book",
+            "to": "Copy",
+            "card": "1 : many",
+            "label": "bookId \u00b7 cascade"
+          },
+          {
+            "from": "Copy",
+            "to": "Loan",
+            "card": "1 : many",
+            "label": "copyId"
+          },
+          {
+            "from": "Member",
+            "to": "Loan",
+            "card": "1 : many",
+            "label": "memberId"
+          },
+          {
+            "from": "Loan",
+            "to": "SyncQueue",
+            "label": "by tableName + rowId",
+            "dashed": true
+          }
+        ]
+      },
+      {
+        "heading": "Lending on the server: the source of truth",
+        "short": "Server",
+        "store": "Server database (Postgres)",
+        "caption": "Every row belongs to a library. LoanEvent is an append-only history of each loan; deleting a loan cascades to its events.",
+        "layers": [
+          "Tenancy",
+          "Catalogue and people",
+          "Copies",
+          "Loans and history"
+        ],
+        "rows": [
+          [
+            {
+              "id": "Library",
+              "title": "Library",
+              "files": [
+                "server/db/models.py: Library"
+              ],
+              "fields": [
+                "id: UUID",
+                "name: TEXT",
+                "timezone: TEXT"
+              ],
+              "main": true
+            }
+          ],
+          [
+            {
+              "id": "Book",
+              "title": "Book",
+              "files": [
+                "server/db/models.py: Book"
+              ],
+              "fields": [
+                "id: UUID",
+                "library_id: UUID",
+                "isbn: TEXT",
+                "title: TEXT"
+              ]
+            },
+            {
+              "id": "Member",
+              "title": "Member",
+              "files": [
+                "server/db/models.py: Member"
+              ],
+              "fields": [
+                "id: UUID",
+                "library_id: UUID",
+                "card_number: TEXT",
+                "email: TEXT"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "Copy",
+              "title": "Copy",
+              "files": [
+                "server/db/models.py: Copy"
+              ],
+              "fields": [
+                "id: UUID",
+                "book_id: UUID",
+                "barcode: TEXT",
+                "status: TEXT"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "Loan",
+              "title": "Loan",
+              "files": [
+                "server/db/models.py: Loan"
+              ],
+              "fields": [
+                "id: UUID",
+                "copy_id: UUID",
+                "member_id: UUID",
+                "due_date: DATE",
+                "returned_at: TIMESTAMPTZ",
+                "updated_at: TIMESTAMPTZ"
+              ],
+              "main": true
+            },
+            {
+              "id": "LoanEvent",
+              "title": "LoanEvent",
+              "files": [
+                "server/db/models.py: LoanEvent"
+              ],
+              "fields": [
+                "id: BIGINT",
+                "loan_id: UUID",
+                "kind: TEXT",
+                "at: TIMESTAMPTZ"
+              ]
+            }
+          ]
+        ],
+        "relations": [
+          {
+            "from": "Library",
+            "to": "Book",
+            "card": "1 : many",
+            "label": "library_id"
+          },
+          {
+            "from": "Library",
+            "to": "Member",
+            "card": "1 : many",
+            "label": "library_id"
+          },
+          {
+            "from": "Book",
+            "to": "Copy",
+            "card": "1 : many",
+            "label": "book_id \u00b7 cascade"
+          },
+          {
+            "from": "Copy",
+            "to": "Loan",
+            "card": "1 : many",
+            "label": "copy_id"
+          },
+          {
+            "from": "Member",
+            "to": "Loan",
+            "card": "1 : many",
+            "label": "member_id"
+          },
+          {
+            "from": "Loan",
+            "to": "LoanEvent",
+            "card": "1 : many",
+            "label": "loan_id \u00b7 cascade"
+          }
+        ]
+      }
+    ]
+  }
+}

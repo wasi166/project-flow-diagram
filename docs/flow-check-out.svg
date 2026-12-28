@@ -1,0 +1,51 @@
+<svg viewBox="0 0 1000 298" role="img" aria-label="Nothing in this path needs the network. The loan and its queue row are written in one transaction, so a loan can never exist without being queued for sync." xmlns="http://www.w3.org/2000/svg"><style>:root{color-scheme:light dark;--bg:#f5f4ef;--panel:#ffffff;--band:#f6f5f0;--fg:#1c212b;--mut:#5c6371;--line:#dcdbd2;--edge:#4f5666;--web:#e6efff;--cli:#edecf9;--api:#fff1d6;--mod:#e5f4e4;--db:#fce6e4;--ml:#f2e8fb;--ext:#ededed;--oth:#f2f1ea;--ent:#dff3f0;--ent-a:#1f8a80;--web-a:#3b6fd4;--cli-a:#6a5fc0;--api-a:#c2850f;--mod-a:#3a8f4e;--db-a:#c9534a;--ml-a:#9455c8;--ext-a:#767c88;--oth-a:#8a8f80}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121418;--panel:#191c22;--band:#1f232a;--fg:#e7e9ee;--mut:#9fa6b5;--line:#323742;--edge:#a3abbb;--web:#1c2f4d;--cli:#27253d;--api:#40321a;--mod:#1c3320;--db:#40211f;--ml:#32224a;--ext:#2c2f36;--oth:#25272c;--ent:#17343a;--ent-a:#4fc4b8;--web-a:#6ea0ff;--cli-a:#9a8ff0;--api-a:#e6ad3c;--mod-a:#62c077;--db-a:#f0766c;--ml-a:#bf86f0;--ext-a:#9aa1ad;--oth-a:#8f958a}}:root[data-theme="dark"]{--bg:#121418;--panel:#191c22;--band:#1f232a;--fg:#e7e9ee;--mut:#9fa6b5;--line:#323742;--edge:#a3abbb;--web:#1c2f4d;--cli:#27253d;--api:#40321a;--mod:#1c3320;--db:#40211f;--ml:#32224a;--ext:#2c2f36;--oth:#25272c;--ent:#17343a;--ent-a:#4fc4b8;--web-a:#6ea0ff;--cli-a:#9a8ff0;--api-a:#e6ad3c;--mod-a:#62c077;--db-a:#f0766c;--ml-a:#bf86f0;--ext-a:#9aa1ad;--oth-a:#8f958a}.k-api{fill:var(--api);stroke:var(--api-a)}.a-api{fill:var(--api-a)}.k-cli{fill:var(--cli);stroke:var(--cli-a)}.a-cli{fill:var(--cli-a)}.k-db{fill:var(--db);stroke:var(--db-a)}.a-db{fill:var(--db-a)}.k-ent{fill:var(--ent);stroke:var(--ent-a)}.a-ent{fill:var(--ent-a)}.k-ext{fill:var(--ext);stroke:var(--ext-a)}.a-ext{fill:var(--ext-a)}.k-ml{fill:var(--ml);stroke:var(--ml-a)}.a-ml{fill:var(--ml-a)}.k-mod{fill:var(--mod);stroke:var(--mod-a)}.a-mod{fill:var(--mod-a)}.k-oth{fill:var(--oth);stroke:var(--oth-a)}.a-oth{fill:var(--oth-a)}.k-web{fill:var(--web);stroke:var(--web-a)}.a-web{fill:var(--web-a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:18px;line-height:1.3;margin:0 0 4px}
+.lead{color:var(--mut);margin:0;max-width:70ch}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{appearance:none;border:0;background:none;color:var(--mut);font:600 14px -apple-system,system-ui,sans-serif;
+padding:9px 14px;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:pointer}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--fg)}
+.tabs button span{font-weight:400;color:var(--mut);margin-left:6px}
+.js .tab[hidden]{display:none}
+.tab>h2{margin:36px 0 0}
+.js .tab>h2{display:none}
+.intro{color:var(--mut);font-size:14px;margin:18px 0 0;max-width:80ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.toc a{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border:1px solid var(--line);border-radius:999px;
+background:var(--panel);color:var(--fg);text-decoration:none;font-size:13px}
+.toc a:hover{border-color:var(--edge)}
+.toc b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--fg);color:var(--panel);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin:16px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin:20px 0 0;scroll-margin-top:12px}
+.sep{margin:36px 0 -4px}
+figure{margin:0}
+figcaption{color:var(--mut);font-size:14px;margin:0 0 16px;max-width:80ch}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto;color:var(--edge)}
+.b{stroke-width:1.1;stroke-opacity:.55}
+.b.main{stroke-width:2.2;stroke-opacity:1}
+.hr{stroke:var(--fg);stroke-opacity:.16}
+.fd{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:var(--fg)}
+.fd .n{font-weight:600}.fd .ty{fill-opacity:.62}
+.mt{font:700 9px -apple-system,system-ui,sans-serif;letter-spacing:.08em;fill:var(--panel)}
+.band{fill:var(--band);stroke:var(--line)}
+.bl{font:600 10.5px -apple-system,system-ui,sans-serif;letter-spacing:.09em;fill:var(--mut)}
+.t{font:600 13px -apple-system,system-ui,sans-serif;fill:var(--fg)}
+.f{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:var(--fg)}
+.f .p{fill-opacity:.72}.f .y{font-weight:600}
+.s{font:12px -apple-system,system-ui,sans-serif;fill:var(--mut)}
+.a{fill:none;stroke:currentColor;stroke-width:1.5}.a.d{stroke-dasharray:5 4}
+.pl{fill:var(--panel);stroke:var(--line)}
+.l{font:11px -apple-system,system-ui,sans-serif;fill:var(--fg)}
+.bd{fill:var(--fg);stroke:var(--panel);stroke-width:2}
+.bt{font:700 10.5px -apple-system,system-ui,sans-serif;fill:var(--panel)}
+.grp{fill:none;stroke:var(--edge);stroke-opacity:.6;stroke-dasharray:4 4}
+.gl{font:600 9.5px -apple-system,system-ui,sans-serif;letter-spacing:.09em;fill:var(--mut)}
+@media(max-width:600px){.card{padding:16px 14px}h1{font-size:22px}}svg{min-width:0}</style><rect width="100%" height="100%" fill="var(--panel)"/><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="currentColor"/></marker></defs><rect class="b k-web" x="14.0" y="14.2" width="297.3" height="71.5" rx="8"/><rect class="ac a-web" x="20.0" y="23.2" width="3" height="53.5" rx="1.5"/><text class="t" x="30.0" y="37.2">Scan the barcode</text><text class="f" x="30.0" y="56.2"><tspan class="p">app/screens/ScanScreen.tsx:</tspan></text><text class="f" x="30.0" y="71.8"><tspan class="y">onBarcode()</tspan></text><rect class="bd" x="7.0" y="5.2" width="20.0" height="20" rx="10"/><text class="bt" x="17.0" y="19.2" text-anchor="middle">1</text><path class="a" d="M314.3,50.0 L348.3,50.0" marker-end="url(#ah2)"/><rect class="b k-mod" x="351.3" y="14.0" width="297.3" height="72.0" rx="8"/><rect class="ac a-mod" x="357.3" y="23.0" width="3" height="54.0" rx="1.5"/><text class="t" x="367.3" y="37.0">Find the copy</text><text class="f" x="367.3" y="56.0"><tspan class="p">app/services/loans.ts: </tspan><tspan class="y">findCopy()</tspan></text><text class="s" x="367.3" y="72.0">local lookup</text><rect class="bd" x="344.3" y="5.0" width="20.0" height="20" rx="10"/><text class="bt" x="354.3" y="19.0" text-anchor="middle">2</text><path class="a" d="M651.7,50.0 L685.7,50.0" marker-end="url(#ah2)"/><rect class="b k-mod" x="688.7" y="14.0" width="297.3" height="72.0" rx="8"/><rect class="ac a-mod" x="694.7" y="23.0" width="3" height="54.0" rx="1.5"/><text class="t" x="704.7" y="37.0">Create the loan</text><text class="f" x="704.7" y="56.0"><tspan class="p">app/services/loans.ts: </tspan><tspan class="y">checkOut()</tspan></text><text class="s" x="704.7" y="72.0">due date = today + 21 days</text><rect class="bd" x="681.7" y="5.0" width="20.0" height="20" rx="10"/><text class="bt" x="691.7" y="19.0" text-anchor="middle">3</text><path class="a" d="M837.3,89.0 L837.3,102.0 Q837.3,109.0 830.3,109.0 L169.7,109.0 Q162.7,109.0 162.7,116.0 L162.7,129.0" marker-end="url(#ah2)"/><rect class="grp" x="14.0" y="132.0" width="297.3" height="158.0" rx="11"/><text class="gl" x="299.3" y="147.0" text-anchor="end">IN PARALLEL</text><rect class="b k-db" x="24.0" y="154.0" width="277.3" height="56.0" rx="8"/><rect class="ac a-db" x="30.0" y="163.0" width="3" height="38.0" rx="1.5"/><text class="t" x="40.0" y="177.0">Write the loan</text><text class="f" x="40.0" y="196.0"><tspan class="p">app/db/store.ts: </tspan><tspan class="y">insertLoan()</tspan></text><rect class="bd" x="17.0" y="145.0" width="20.8" height="20" rx="10"/><text class="bt" x="27.4" y="159.0" text-anchor="middle">4a</text><rect class="b k-db" x="24.0" y="222.0" width="277.3" height="56.0" rx="8"/><rect class="ac a-db" x="30.0" y="231.0" width="3" height="38.0" rx="1.5"/><text class="t" x="40.0" y="245.0">Queue the change</text><text class="f" x="40.0" y="264.0"><tspan class="p">app/db/store.ts: </tspan><tspan class="y">enqueue()</tspan></text><rect class="bd" x="17.0" y="213.0" width="20.8" height="20" rx="10"/><text class="bt" x="27.4" y="227.0" text-anchor="middle">4b</text><path class="a" d="M314.3,211.0 L348.3,211.0" marker-end="url(#ah2)"/><rect class="b k-web" x="351.3" y="183.0" width="297.3" height="56.0" rx="8"/><rect class="ac a-web" x="357.3" y="192.0" width="3" height="38.0" rx="1.5"/><text class="t" x="367.3" y="206.0">Show the receipt</text><text class="f" x="367.3" y="225.0"><tspan class="p">app/screens/LoansScreen.tsx</tspan></text><rect class="bd" x="344.3" y="174.0" width="20.0" height="20" rx="10"/><text class="bt" x="354.3" y="188.0" text-anchor="middle">5</text></svg>
